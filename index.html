@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>線上預約 ｜ ZOEY CLINIC DIARY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf6f2; --card:#ffffff; --ink:#3d3530; --muted:#9a8f86;
+    --line:#ece3da; --gold:#c0a06a; --gold-deep:#a8854f; --rose:#d9b3a3;
+    --line-green:#06c755; --shadow:0 10px 40px rgba(120,95,70,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;
+    background:linear-gradient(160deg,#f7efe8,#faf6f2 40%,#f4ece4);
+    color:var(--ink);line-height:1.6;min-height:100vh;padding:24px 16px 60px;
+  }
+  .wrap{max-width:480px;margin:0 auto;}
+
+  .head{text-align:center;padding:18px 0 22px;}
+  .logo{font-family:"Cormorant Garamond",serif;font-size:19px;letter-spacing:5px;color:var(--gold-deep);font-weight:600;margin-bottom:8px;}
+  .head h1{font-size:27px;font-weight:600;letter-spacing:3px;margin-bottom:8px;}
+  .head p{color:var(--muted);font-size:14px;letter-spacing:1px;}
+
+  .card{background:var(--card);border-radius:22px;padding:24px 20px;box-shadow:var(--shadow);border:1px solid var(--line);}
+
+  .field{margin-bottom:22px;}
+  .field:last-of-type{margin-bottom:8px;}
+  .label{display:block;font-size:14px;font-weight:600;margin-bottom:10px;letter-spacing:.5px;}
+  .label .req{color:var(--rose);margin-left:3px;}
+  .hint{font-size:12px;color:var(--muted);font-weight:400;margin-top:4px;}
+
+  input[type=text],input[type=tel],input[type=date],textarea{
+    width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:13px;
+    font-size:15px;color:var(--ink);background:#fdfaf7;font-family:inherit;transition:.2s;
+  }
+  input:focus,textarea:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 4px rgba(192,160,106,.12);}
+  textarea{resize:vertical;min-height:64px;}
+
+  /* 項目卡片 */
+  .items{display:grid;gap:12px;}
+  .item{position:relative;border:1.5px solid var(--line);border-radius:16px;padding:16px 16px;cursor:pointer;background:#fdfaf7;transition:.18s;}
+  .item:hover{border-color:var(--rose);}
+  .item input{position:absolute;opacity:0;pointer-events:none;}
+  .item .it-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .item .it-name{font-size:18px;font-weight:700;}
+  .item .it-unit{font-size:12px;color:var(--gold-deep);font-weight:600;background:#f6eede;padding:2px 8px;border-radius:8px;}
+  .item .it-meta{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .item .it-add{font-size:12px;color:var(--gold-deep);margin-top:4px;}
+  .item .tick{position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;transition:.18s;}
+  .item.on{border-color:var(--gold);background:linear-gradient(160deg,#fff,#fbf4ea);box-shadow:0 6px 18px rgba(192,160,106,.18);}
+  .item.on .tick{background:var(--gold);border-color:var(--gold);}
+  .item.full{opacity:.5;cursor:not-allowed;filter:grayscale(.4);}
+  .item.full:hover{border-color:var(--line);}
+
+  /* 選項 pill（主療程 / 加購 / 部位） */
+  .opts{display:flex;flex-wrap:wrap;gap:10px;}
+  .opt{position:relative;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer;background:#fdfaf7;font-size:15px;font-weight:600;transition:.18s;}
+  .opt:hover{border-color:var(--rose);}
+  .opt input{position:absolute;opacity:0;pointer-events:none;}
+  .opt.on{border-color:var(--gold);background:var(--gold);color:#fff;box-shadow:0 5px 14px rgba(192,160,106,.22);}
+
+  /* 時段 */
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:9px;}
+  .slot{position:relative;border:1.5px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center;font-size:14px;cursor:pointer;background:#fdfaf7;transition:.18s;}
+  .slot:hover{border-color:var(--rose);}
+  .slot input{position:absolute;opacity:0;pointer-events:none;}
+  .slot.on{border-color:var(--gold);background:var(--gold);color:#fff;font-weight:600;box-shadow:0 5px 14px rgba(192,160,106,.25);}
+  .slot.wait{border-style:dashed;border-color:var(--rose);}
+  .slot.wait.on{background:var(--rose);border-style:solid;}
+  .slot.full{opacity:.45;cursor:not-allowed;filter:grayscale(.4);}
+  .slot.full:hover{border-color:var(--line);}
+  .slot .left{display:block;font-size:10px;color:var(--gold-deep);margin-top:1px;font-weight:600;}
+  .slot.on .left{color:#fff;}
+  .slot.full .left{color:var(--rose);}
+  .slot.wait .left{color:var(--rose);}
+
+  .submit{width:100%;padding:16px;border:none;border-radius:15px;background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#fff;font-size:17px;font-weight:700;letter-spacing:3px;cursor:pointer;margin-top:6px;font-family:inherit;transition:.2s;box-shadow:0 8px 22px rgba(168,133,79,.30);}
+  .submit:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(168,133,79,.38);}
+  .submit:active{transform:translateY(0);}
+  .submit:disabled{opacity:.6;cursor:wait;}
+
+  #subform{display:none;}
+  #subform.show{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .pickfirst{text-align:center;color:var(--muted);font-size:13px;padding:6px 0 2px;}
+
+  /* 參考價格（精簡） */
+  .price-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px 15px;margin-top:14px;box-shadow:0 4px 16px rgba(120,95,70,.06);}
+  .price-title{font-size:13px;font-weight:600;letter-spacing:1.5px;margin-bottom:8px;color:var(--ink);display:flex;align-items:center;gap:8px;}
+  .price-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent);}
+  .price-row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line);}
+  .price-row .pn{font-size:13px;font-weight:600;}
+  .price-row .pv{font-size:13px;font-weight:600;color:var(--gold-deep);}
+  .price-note{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.6;}
+  .pay-note{margin-top:10px;padding:8px 11px;background:#faf4ea;border-radius:10px;font-size:11.5px;color:var(--ink);line-height:1.55;}
+  .pay-note b{color:var(--gold-deep);}
+
+  /* 諮詢 */
+  .consult-box{text-align:center;margin-top:18px;}
+  .consult-desc{font-size:13px;color:var(--muted);margin-bottom:9px;}
+  .consult-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 26px;border-radius:999px;
+    background:linear-gradient(135deg,#9a8872,#6f5e4d);color:#fff7e8;text-decoration:none;font-size:14px;font-weight:600;
+    letter-spacing:2px;border:1px solid rgba(212,180,131,.55);box-shadow:0 6px 18px rgba(111,94,77,.22);transition:.2s;}
+  .consult-btn:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(111,94,77,.3);}
+  .opt-note{font-size:10px;font-weight:400;margin-left:6px;color:var(--gold-deep);}
+  .opt.on .opt-note{color:rgba(255,255,255,.9);}
+
+  .footnote{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;letter-spacing:.5px;}
+
+  .overlay{position:fixed;inset:0;background:rgba(60,48,40,.45);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px;z-index:50;}
+  .overlay.show{display:flex;}
+  .done{background:#fff;border-radius:22px;padding:34px 26px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+  .done .ic{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(135deg,var(--gold),var(--gold-deep));display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;}
+  .done h2{font-size:22px;margin-bottom:14px;letter-spacing:1px;}
+  .summary{text-align:left;background:#faf6f2;border-radius:14px;padding:16px 18px;font-size:14px;margin:16px 0 20px;}
+  .summary div{margin:6px 0;display:flex;}
+  .summary .k{color:var(--muted);width:62px;flex-shrink:0;}
+  .summary .v{font-weight:600;}
+  .done button{width:100%;padding:13px;border:none;border-radius:13px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:2px;}
+  .err{border-color:var(--rose)!important;box-shadow:0 0 0 4px rgba(217,179,163,.18)!important;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="logo">ZOEY CLINIC DIARY</div>
+      <h1>線上預約</h1>
+      <p>選擇項目並填寫資訊，專人將與您確認時段</p>
+    </div>
+
+    <form class="card" id="form" novalidate>
+
+      <!-- 步驟 1：選擇項目 -->
+      <div class="field">
+        <label class="label">預約項目<span class="req">*</span></label>
+        <div class="items" id="items">
+          <label class="item">
+            <input type="radio" name="item" value="rf_us">
+            <div class="it-top"><span class="it-name">電波・音波</span><span class="it-unit">1 小時／場・每場 1 人</span></div>
+            <div class="it-meta">服務時間 13:00–20:00</div>
+            <div class="it-add">可加購：敷麻、肉毒（不額外佔用時間）</div>
+            <span class="tick">✓</span>
+          </label>
+          <label class="item">
+            <input type="radio" name="item" value="onda">
+            <div class="it-top"><span class="it-name">Onda</span><span class="it-unit">20 分鐘／場</span></div>
+            <div class="it-meta">服務時間 13:00–18:00</div>
+            <span class="tick">✓</span>
+          </label>
+          <label class="item">
+            <input type="radio" name="item" value="botox">
+            <div class="it-top"><span class="it-name">純肉毒療程</span><span class="it-unit">1 小時／場・每場 2 人</span></div>
+            <div class="it-meta">服務時間 13:00–20:00</div>
+            <div class="it-add">可加購：敷麻、冰敷</div>
+            <span class="tick">✓</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 共同欄位 -->
+      <div class="field">
+        <label class="label">姓名<span class="req">*</span></label>
+        <input type="text" id="name" placeholder="請輸入您的姓名">
+      </div>
+      <div class="field">
+        <label class="label">聯絡電話<span class="req">*</span></label>
+        <input type="tel" id="phone" placeholder="0900-000-000">
+      </div>
+
+      <!-- 步驟 2：依項目動態顯示 -->
+      <div id="subform">
+        <div class="field" id="mainField">
+          <label class="label">療程項目<span class="req">*</span><span class="hint">可複選</span></label>
+          <div class="opts" id="mainOpts"></div>
+        </div>
+        <div class="field" id="addonField">
+          <label class="label">加購 <span class="hint">（選填）</span></label>
+          <div class="opts" id="addonOpts"></div>
+        </div>
+        <div class="field" id="sitesField">
+          <label class="label">肉毒施打部位<span class="req">*</span><span class="hint">可複選</span></label>
+          <div class="opts" id="siteOpts"></div>
+        </div>
+        <div class="field">
+          <label class="label">預約日期<span class="req">*</span><span class="hint" id="dateHint"></span></label>
+          <input type="date" id="date">
+        </div>
+        <div class="field">
+          <label class="label" id="slotLabel">預約時段<span class="req">*</span></label>
+          <div class="slots" id="slots"></div>
+        </div>
+        <div class="field">
+          <label class="label">備註 <span class="hint">（選填）</span></label>
+          <textarea id="note" placeholder="有任何需求或想諮詢的問題，可在此說明"></textarea>
+        </div>
+      </div>
+
+      <div class="pickfirst" id="pickfirst">請先於上方選擇預約項目</div>
+      <button type="submit" class="submit" id="submitBtn" style="display:none;">送 出 預 約</button>
+    </form>
+
+    <!-- 參考價格與付款方式 -->
+    <div class="price-card">
+      <div class="price-title">參考價格</div>
+      <div class="price-row"><span class="pn">電波</span><span class="pv">NT$45 ／ 發</span></div>
+      <div class="price-row"><span class="pn">音波</span><span class="pv">NT$30 ／ 條</span></div>
+      <div class="price-row"><span class="pn">肉毒</span><span class="pv">NT$40 ／ 單位</span></div>
+      <div class="price-row"><span class="pn">Onda</span><span class="pv">NT$5,000 ／ 部位</span></div>
+      <div class="price-note">・基本電波／音波療程約需 500～700 發（條）。<br>・以上為參考單價，總金額由「當日最終諮詢結果」與「實際施作療程項目」決定。</div>
+      <div class="pay-note">付款方式：僅提供 <b>現金 ／ 轉帳</b> 支付，造成不便敬請見諒。</div>
+    </div>
+
+    <!-- 諮詢 -->
+    <div class="consult-box">
+      <p class="consult-desc">還不確定適合什麼療程？先來跟語彤諮詢。</p>
+      <a class="consult-btn" href="https://line.me/ti/p/9fy2qZ-qg9" target="_blank" rel="noopener">🥨 線上諮詢 🥨</a>
+    </div>
+
+    <p class="footnote">送出後僅為預約申請，正式時段以專人聯繫確認為準</p>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="done">
+      <div class="ic">✓</div>
+      <h2 id="doneTitle">預約已送出</h2>
+      <p style="color:var(--muted);font-size:14px;" id="doneSub">我們已收到您的預約申請</p>
+      <div class="summary" id="summary"></div>
+      <button id="closeBtn">完成</button>
+    </div>
+  </div>
+
+<script>
+  /* ===================================================================
+     Google Apps Script 網頁應用程式網址（/exec）。留空＝本機示範模式
+  =================================================================== */
+  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbySt3iWpoZHpE9KmuCTybgZxNsTVD4pU6gUdoThHkF684g0MXoVV7x2Rak_yESv3Qzamg/exec";
+
+  const WAITLIST_CAP = 2; // 每個時段額滿後可候補人數（全項目通用）
+  const FIXED_DATE = "2026-07-26"; // 設定後預約日期固定此日；要恢復自由選擇就改成 ""
+  const BOTOX_SITES = ['額頭（抬頭紋）','眉間（皺眉紋）','眼周（魚尾紋）','國字臉（咀嚼肌）','肩頸（斜方肌）','下巴','下顎線'];
+
+  /* 三個預約項目定義（multiSlot：時段可複選，每格一人）
+     rest：休息時段，正常名額視為 0、只開放候補（Onda 不受影響） */
+  const ITEMS = {
+    rf_us:{ title:'電波・音波', key:'電波・音波', mains:['電波','音波'], mainRequired:true,
+      multiSlot:true, addons:['敷麻','肉毒'], ranges:[['13:00','20:00']], step:60, rest:['16:00'] },
+    onda:{ title:'Onda', key:'Onda', mains:[], mainRequired:false,
+      addons:[], ranges:[['13:00','18:00']], step:20 },
+    botox:{ title:'純肉毒療程', key:'純肉毒', mains:[], mainRequired:false,
+      botoxSites:true, addons:['敷麻','冰敷'], addonExclusive:true, ranges:[['13:00','20:00']], step:60 }
+  };
+
+  let CONFIG={}, COUNTS={}, currentItem=null;
+  const connected=()=>WEB_APP_URL.trim().length>0;
+  const $=id=>document.getElementById(id);
+  const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b;};
+  const toStr=m=>('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2);
+
+  function genSlots(item){
+    const out=[];
+    item.ranges.forEach(([s,e])=>{for(let m=toMin(s);m+item.step<=toMin(e);m+=item.step)out.push(toStr(m));});
+    return out;
+  }
+  function normalCapOf(item){return (CONFIG[item.key]&&CONFIG[item.key].limit)||0;}
+  // 休息時段正常名額視為 0（只開候補）
+  function normalCapForSlot(item,slot){return (item.rest&&item.rest.indexOf(slot)>=0)?0:normalCapOf(item);}
+
+  /* 項目選擇 */
+  document.querySelectorAll('.item').forEach(el=>{
+    const r=el.querySelector('input');
+    el.addEventListener('click',ev=>{if(el.classList.contains('full'))ev.preventDefault();});
+    r.addEventListener('change',()=>{
+      document.querySelectorAll('.item').forEach(s=>s.classList.remove('on'));
+      el.classList.add('on');
+      currentItem=r.value;
+      renderSub(ITEMS[r.value]);
+    });
+  });
+
+  function renderSub(item){
+    if(item.mains.length){
+      $('mainField').style.display='';
+      $('mainOpts').innerHTML=item.mains.map(m=>`<label class="opt"><input type="checkbox" class="main" value="${m}">${m}</label>`).join('');
+    }else{$('mainField').style.display='none';$('mainOpts').innerHTML='';}
+
+    if(item.addons.length){
+      $('addonField').style.display='';
+      document.querySelector('#addonField .hint').textContent=item.addonExclusive?'（選填・擇一）':'（選填）';
+      $('addonOpts').innerHTML=item.addons.map(a=>{const note=a==='冰敷'?'<span class="opt-note">更有效喔！</span>':'';return `<label class="opt"><input type="checkbox" class="addon" value="${a}">${a}${note}</label>`;}).join('');
+    }else{$('addonField').style.display='none';$('addonOpts').innerHTML='';}
+
+    $('siteOpts').innerHTML=BOTOX_SITES.map(s=>`<label class="opt"><input type="checkbox" class="site" value="${s}">${s}</label>`).join('');
+    bindOpts();
+    updateSites();
+
+    const type=item.multiSlot?'checkbox':'radio';
+    $('slotLabel').innerHTML='預約時段<span class="req">*</span><span class="hint">'
+      +(item.multiSlot?'每場 1 人，要約 2 人請選 2 個時段；':'')
+      +'時段額滿可候補</span>';
+    $('slots').innerHTML=genSlots(item).map(t=>
+      `<label class="slot"><input type="${type}" name="slot" value="${t}">${t}</label>`).join('');
+    bindSlots();
+
+    $('subform').classList.add('show');
+    $('pickfirst').style.display='none';
+    $('submitBtn').style.display='';
+    if($('date').value) loadCounts($('date').value); else refreshSlots();
+  }
+
+  function bindOpts(){
+    document.querySelectorAll('.opt').forEach(el=>{
+      const inp=el.querySelector('input');
+      inp.addEventListener('change',()=>{
+        if(inp.classList.contains('addon') && inp.checked && ITEMS[currentItem].addonExclusive){
+          document.querySelectorAll('.addon').forEach(o=>{if(o!==inp){o.checked=false;o.closest('.opt').classList.remove('on');}});
+        }
+        el.classList.toggle('on',inp.checked);
+        if(inp.classList.contains('addon')) updateSites();
+      });
+    });
+  }
+  function updateSites(){
+    const item=ITEMS[currentItem];
+    if(!item){$('sitesField').style.display='none';return;}
+    let show=false;
+    if(item.botoxSites) show=true;
+    else if(item.addons.includes('肉毒')){const b=document.querySelector('.addon[value="肉毒"]');show=!!(b&&b.checked);}
+    if(show){$('sitesField').style.display='';}
+    else{$('sitesField').style.display='none';document.querySelectorAll('.site:checked').forEach(i=>{i.checked=false;i.closest('.opt').classList.remove('on');});}
+  }
+  function bindSlots(){
+    const multi=ITEMS[currentItem].multiSlot;
+    document.querySelectorAll('.slot').forEach(el=>{
+      const inp=el.querySelector('input');
+      el.addEventListener('click',ev=>{if(el.classList.contains('full'))ev.preventDefault();});
+      inp.addEventListener('change',()=>{
+        if(multi){el.classList.toggle('on',inp.checked);}
+        else{document.querySelectorAll('.slot').forEach(s=>s.classList.remove('on'));el.classList.add('on');}
+      });
+    });
+  }
+
+  /* 日期 */
+  const dateInput=$('date');
+  const today=new Date();
+  const todayStr=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().split('T')[0];
+  if(FIXED_DATE){
+    dateInput.value=FIXED_DATE; dateInput.min=FIXED_DATE; dateInput.max=FIXED_DATE; dateInput.readOnly=true;
+    $('dateHint').textContent='（目前僅開放此日）';
+  }else{
+    dateInput.min=todayStr;
+  }
+  dateInput.addEventListener('change',()=>{if(dateInput.value)loadCounts(dateInput.value);});
+
+  /* JSONP */
+  function jsonp(url){
+    return new Promise((resolve,reject)=>{
+      const cb='__cb'+Math.floor(performance.now()*1000);
+      const s=document.createElement('script');
+      const t=setTimeout(()=>{cleanup();reject(new Error('timeout'));},12000);
+      function cleanup(){clearTimeout(t);delete window[cb];s.remove();}
+      window[cb]=d=>{cleanup();resolve(d);};
+      s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;
+      s.onerror=()=>{cleanup();reject(new Error('network'));};
+      document.body.appendChild(s);
+    });
+  }
+  async function loadConfig(){
+    if(!connected())return;
+    try{const d=await jsonp(WEB_APP_URL);CONFIG=d.config||{};applyItemEnabled();}catch(e){console.warn('讀取設定失敗',e);}
+  }
+  function applyItemEnabled(){
+    document.querySelectorAll('.item').forEach(el=>{
+      const cfg=CONFIG[ITEMS[el.querySelector('input').value].key];
+      if(cfg && !cfg.enabled){el.classList.add('full');el.querySelector('input').disabled=true;}
+    });
+  }
+  async function loadCounts(date){
+    if(!connected()){refreshSlots();return;}
+    try{const d=await jsonp(WEB_APP_URL+'?date='+encodeURIComponent(date));CONFIG=d.config||CONFIG;COUNTS=d.counts||{};}
+    catch(e){console.warn('讀取預約數失敗',e);COUNTS={};}
+    refreshSlots();
+  }
+  // 全時段通用：先正常名額，滿了開放候補（上限 WAITLIST_CAP），都滿才額滿
+  function refreshSlots(){
+    if(!currentItem)return;
+    const item=ITEMS[currentItem];
+    document.querySelectorAll('.slot').forEach(el=>{
+      const inp=el.querySelector('input'), slot=inp.value;
+      const nCap=normalCapForSlot(item,slot), tCap=nCap+WAITLIST_CAP;
+      el.querySelectorAll('.left').forEach(x=>x.remove());
+      el.classList.remove('wait','full');
+      if(!connected())return;
+      const used=(COUNTS[item.key]&&COUNTS[item.key][slot])||0;
+      if(used>=tCap){
+        el.classList.add('full');
+        if(inp.checked){el.classList.remove('on');inp.checked=false;}
+        el.insertAdjacentHTML('beforeend','<span class="left">額滿</span>');
+      }else if(used>=nCap){
+        el.classList.add('wait');
+        el.insertAdjacentHTML('beforeend','<span class="left">候補 '+(tCap-used)+'</span>');
+      }else{
+        el.insertAdjacentHTML('beforeend','<span class="left">剩 '+(nCap-used)+'</span>');
+      }
+    });
+  }
+
+  /* 送出 */
+  const submitBtn=$('submitBtn');
+  $('form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(!currentItem){alert('請先選擇預約項目');return;}
+    const item=ITEMS[currentItem];
+    const name=$('name'),phone=$('phone'),date=$('date');
+    const mains=[...document.querySelectorAll('.main:checked')].map(i=>i.value);
+    const addons=[...document.querySelectorAll('.addon:checked')].map(i=>i.value);
+    const sites=[...document.querySelectorAll('.site:checked')].map(i=>i.value);
+    const slots=[...document.querySelectorAll('.slot input:checked')].map(i=>i.value);
+    const sitesShown=$('sitesField').style.display!=='none';
+
+    [name,phone,date].forEach(f=>f.classList.remove('err'));
+    let ok=true;
+    if(!name.value.trim()){name.classList.add('err');ok=false;}
+    if(!phone.value.trim()){phone.classList.add('err');ok=false;}
+    if(item.mainRequired && mains.length===0){alert('請選擇療程項目');ok=false;}
+    if(sitesShown && sites.length===0){alert('請選擇肉毒施打部位');ok=false;}
+    if(!date.value){date.classList.add('err');ok=false;}
+    if(slots.length===0){alert('請選擇預約時段');ok=false;}
+    if(!ok)return;
+
+    const guessWait=slots.some(s=>((COUNTS[item.key]&&COUNTS[item.key][s])||0)>=normalCapForSlot(item,s));
+    const people=item.multiSlot?slots.length:1;
+    const payload={item:item.key,name:name.value.trim(),phone:phone.value.trim(),
+      mains,addons,sites,people,slots,date:date.value,note:$('note').value.trim()};
+
+    if(!connected()){showDone(payload,guessWait);return;}
+
+    submitBtn.disabled=true;submitBtn.textContent='送出中…';
+    try{
+      const res=await fetch(WEB_APP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+      const data=await res.json();
+      if(data.ok)showDone(payload,data.waitlist===true);
+      else if(data.full){alert('以下時段已額滿（含候補）：'+(data.fullSlots?data.fullSlots.join('、'):'')+'，請改選');loadCounts(date.value);}
+      else alert('送出失敗：'+(data.error||'請稍後再試'));
+    }catch(err){alert('連線失敗，請確認網路後再試一次');console.error(err);}
+    finally{submitBtn.disabled=false;submitBtn.textContent='送 出 預 約';}
+  });
+
+  function showDone(p,isWait){
+    $('doneTitle').textContent=isWait?'候補已登記':'預約已送出';
+    $('doneSub').textContent=isWait?'此為候補登記，將由專人與您確認':'我們已收到您的預約申請';
+    let rows=`<div><span class="k">項目</span><span class="v">${p.item}${isWait?'（候補）':''}</span></div>`;
+    if(p.mains.length) rows+=`<div><span class="k">療程</span><span class="v">${p.mains.join('、')}</span></div>`;
+    if(p.addons.length) rows+=`<div><span class="k">加購</span><span class="v">${p.addons.join('、')}</span></div>`;
+    if(p.sites.length) rows+=`<div><span class="k">部位</span><span class="v">${p.sites.join('、')}</span></div>`;
+    if(p.people>1) rows+=`<div><span class="k">人數</span><span class="v">${p.people} 人</span></div>`;
+    rows+=`
+      <div><span class="k">姓名</span><span class="v">${p.name}</span></div>
+      <div><span class="k">電話</span><span class="v">${p.phone}</span></div>
+      <div><span class="k">日期</span><span class="v">${p.date}</span></div>
+      <div><span class="k">時段</span><span class="v">${p.slots.join('、')}</span></div>`;
+    $('summary').innerHTML=rows;
+    $('overlay').classList.add('show');
+  }
+
+  $('closeBtn').addEventListener('click',()=>{
+    $('overlay').classList.remove('show');
+    $('form').reset();
+    document.querySelectorAll('.item,.opt,.slot').forEach(el=>el.classList.remove('on'));
+    $('subform').classList.remove('show');
+    $('submitBtn').style.display='none';
+    $('pickfirst').style.display='';
+    currentItem=null;
+  });
+
+  loadConfig();
+</script>
+</body>
+</html>
