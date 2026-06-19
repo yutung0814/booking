@@ -40,6 +40,7 @@
   }
   input:focus,textarea:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 4px rgba(192,160,106,.12);}
   textarea{resize:vertical;min-height:64px;}
+  .datebox{width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:13px;font-size:15px;color:var(--ink);background:#fdfaf7;}
 
   /* 項目卡片 */
   .items{display:grid;gap:12px;}
@@ -350,8 +351,14 @@
   const today=new Date();
   const todayStr=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().split('T')[0];
   if(FIXED_DATE){
-    dateInput.value=FIXED_DATE; dateInput.min=FIXED_DATE; dateInput.max=FIXED_DATE; dateInput.readOnly=true;
+    dateInput.value=FIXED_DATE;
+    dateInput.style.display='none';                 // 鎖定日期時不用原生日期欄位（避免 iOS 溢出）
     $('dateHint').textContent='（目前僅開放此日）';
+    const p=FIXED_DATE.split('-');
+    const disp=document.createElement('div');
+    disp.className='datebox';
+    disp.textContent=p[0]+' 年 '+(+p[1])+' 月 '+(+p[2])+' 日';
+    dateInput.parentNode.appendChild(disp);
   }else{
     dateInput.min=todayStr;
   }
